@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق ترياق الطبيعةالذكي</title>
+
+    <!-- الأيقونة الخارجية -->
+    <link rel="icon" type="image/jpeg" href="shoog.images.jpeg">
+
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --accent: #b7e4c7;
+            /* ألوان الخلفية المطلوبة */
+            --bg-gradient: linear-gradient(135deg, #d4fc79 0%, #96e6a1 50%, #84fab0 100%);
+            --sky-blue: #a1c4fd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* خلفية بتدرج تفاحي وسماوي هادئ */
+            background: linear-gradient(120deg, #e3f2fd 0%, #f1f8e9 100%);
+            background-attachment: fixed;
+        }
+
+        .app-card {
+            width: 90%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #e0eec0;
+        }
+
+        .page { display: none; animation: fadeIn 0.6s ease; }
+        .active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2 { color: var(--primary); }
+        
+        input, select {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border: 1px solid #d1d1d1;
+            font-size: 16px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover { background: #1b4332; transform: translateY(-2px); }
+
+        .choice-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .opt-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #ccc; cursor: pointer; background: #fff; }
+        .selected { background: var(--accent); border-color: var(--primary); font-weight: bold; }
+
+        .result-box { 
+            text-align: right; 
+            background: #ffffff; 
+            padding: 20px; 
+            border-radius: 20px; 
+            margin-top: 20px; 
+            border: 1px solid #e8f5e9;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .herb-img { width: 100%; border-radius: 15px; margin-bottom: 15px; border: 2px solid #f0f0f0; }
+        
+        .warning-red { background: #fff5f5; color: #c62828; padding: 15px; border-radius: 12px; font-size: 14px; margin-top: 15px; border: 1px solid #ffcdd2; }
+        .doctor-note { background: #fffde7; color: #827717; padding: 15px; border-radius: 12px; font-size: 14px; margin-top: 15px; border: 1px solid #fff9c4; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <!-- صفحة 1: الترحيب -->
+    <div id="p1" class="page active">
+        <img src="ledr.images.jpeg" width="120" style="border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1);" alt="الشعار">
+        <h1>🌿ترياق الطبيعة</h1>
+        <p>مرحباً بك في ترياق الطبيعة… خبرة الأجداد بين يديك، حيث نعيد إحياء أسرار النباتات الطبيعية ونمزجها بعلم الطب الحديث لنمنحك توازناً صحياً طبيعياً</p>
+        <button class="btn" onclick="next('p2')">ابدأ الآن</button>
+    </div>
+
+    <!-- صفحة 2: البيانات -->
+    <div id="p2" class="page">
+        <h2>بيانات الزائر</h2>
+        <input type="text" id="uName" placeholder="الرجاء كتابة اسمك">
+        <h3>ما هو العرض الحالي؟</h3>
+        <select id="sym">
+            <option value="">-- اختر من القائمة --</option>
+            <option value="cough">سعال وكحة</option>
+            <option value="stomach">ألم معدة وقولون</option>
+            <option value="headache">صداع وآلام رأس</option>
+        </select>
+        <button class="btn" onclick="validate()">التالي</button>
+    </div>
+
+    <!-- صفحة 3: الأسئلة -->
+    <div id="p3" class="page">
+        <h2>أسئلة السلامة 🛡️</h2>
+        <p>هل تعاني من أمراض مزمنة أو تتناول أدوية بانتظام؟</p>
+        <div class="choice-row">
+            <button id="yBtn" class="opt-btn" onclick="setRisk(true)">نعم</button>
+            <button id="nBtn" class="opt-btn" onclick="setRisk(false)">لا</button>
+        </div>
+        <button class="btn" onclick="next('p4')">عرض النتيجة</button>
+    </div>
+
+    <!-- صفحة 4: النتيجة -->
+    <div id="p4" class="page">
+        <h2 id="greet"></h2>
+        <div id="res" class="result-box"></div>
+        
+        <div id="warn" class="warning-red" style="display:none;">
+            🚨 <b>تنبيه خاص:</b> بما أنك تستخدم أدوية بانتظام، يمنع استخدام الأعشاب دون استشارة طبيبك لتجنب أي تعارض دوائي.
+        </div>
+
+        <div class="doctor-note">
+            ⚠️ <b>تنبيه الطبيب:</b> هذا التشخيص لا يغني عن زيارة الطبيب في حال استمرار الحالة أو تفاقم الأعراض.
+        </div>
+        
+        <button class="btn" onclick="location.reload()" style="margin-top:20px; background:#757575;">رجوع للبداية</button>
+    </div>
+</div>
+
+<script>
+    let isRisk = false;
+
+    function next(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'p4') showRes();
+    }
+
+    function validate() {
+        if(!document.getElementById('uName').value || !document.getElementById('sym').value) alert("يرجى إكمال الحقول");
+        else next('p3');
+    }
+
+    function setRisk(v) {
+        isRisk = v;
+        document.getElementById('yBtn').classList.toggle('selected', v);
+        document.getElementById('nBtn').classList.toggle('selected', !v);
+    }
+
+    function showRes() {
+        const n = document.getElementById('uName').value;
+        const s = document.getElementById('sym').value;
+        const res = document.getElementById('res');
+        document.getElementById('greet').innerText = "الخطة المقترحة لـ " + n;
+        
+        let data = {
+            cough: {
+                title: "لبان الذكر (الكندر)",
+                img: "kady.images.jpeg",
+                benefits: "مضاد طبيعي للالتهاب وطارد للبلغم، يهدئ السعال الجاف وينظف الصدر.",
+                risks: "قد يسبب اضطراب معدة بسيط عند البعض، ولا ينصح به للحوامل.",
+                method: "نقع ملعقة من اللبان في كوب ماء بارد لمدة 12 ساعة، ثم صفّه واشربه صباحاً.",
+                medical: "مستخلص في شراب السعال الطبي (Ivy-Pan)."
+            },
+            stomach: {
+                title: "النعناع واليانسون",
+                img: "nassee.images.jpeg",
+                benefits: "يرخي عضلات الأمعاء، يطرد الغازات، ويخفف تشنجات القولون العصبي.",
+                risks: "يمنع لمن يعانون من ارتجاع مريء شديد (حموضة).",
+                method: "إضافة أوراق النعناع وبذور اليانسون لماء مغلي وتغطية الكوب 10 دقائق قبل الشرب.",
+                medical: "كبسولات زيت النعناع (Colpermin) والشرابات الهاضمة."
+            },
+            headache: {
+                title: "إكليل الجبل (الروزماري)",
+                img: "nada.images.jpeg",
+                benefits: "يحسن تدفق الدم للدماغ ويخفف الصداع التوتري والشقيقة.",
+                risks: "قد يرفع ضغط الدم قليلاً، لذا لا ينصح به لمرضى الضغط المرتفع جداً.",
+                method: "نقع ملعقة صغيرة في كوب ماء مغلي لـ 5 دقائق، أو استنشاق بخاره.",
+                medical: "يدخل في تركيب مسكنات الصداع الموضعية (المساج العشبي)."
+            }
+        };
+
+        const item = data[s];
+        res.innerHTML = `
+            <img src="${item.img}" class="herb-img">
+            <p><b>🌿 العشبة:</b> ${item.title}</p>
+            <p><b>✨ الفوائد:</b> ${item.benefits}</p>
+            <p><b>⚠️ التحذيرات:</b> ${item.risks}</p>
+            <p><b>🍵 طريقة الاستخدام:</b> ${item.method}</p>
+            <p><b>💊 الدواء الطبي المستخلص:</b> ${item.medical}</p>
+        `;
+        if(isRisk) document.getElementById('warn').style.display = "block";
+    }
+</script>
+
+</body>
+</html>
